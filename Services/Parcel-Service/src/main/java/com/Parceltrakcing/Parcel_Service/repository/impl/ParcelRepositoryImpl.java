@@ -1,13 +1,19 @@
 package com.Parceltrakcing.Parcel_Service.repository.impl;
 
+import com.Parceltrakcing.Parcel_Service.constant.Constant;
 import com.Parceltrakcing.Parcel_Service.pojo.Address;
 import com.Parceltrakcing.Parcel_Service.pojo.Parcel;
 import com.Parceltrakcing.Parcel_Service.repository.interfaces.ParcelRepository;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import java.util.Optional;
+import java.util.List;
+import com.Parceltrakcing.Parcel_Service.repository.helper.ParcelRowMapper;
 
 
 @Slf4j
@@ -16,6 +22,7 @@ import org.springframework.stereotype.Repository;
 public class ParcelRepositoryImpl implements ParcelRepository {
 
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
+    private final ParcelRowMapper parcelRowMapper;
 
    
 @Override
@@ -72,5 +79,25 @@ public int saveParcel(Parcel parcel) {
     log.info("Parcel repository insert completed");
 
     return rowsAffected;
+}
+    @Override
+    public Optional<Parcel> findByParcelId(String parcelId) {
+
+        String sql = """
+                SELECT *
+                FROM parcels_db
+                WHERE parcel_id = :parcelId
+                """;
+
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("parcelId", parcelId);
+
+        List<Parcel> parcels = namedParameterJdbcTemplate.query(
+                sql,
+                params,
+                parcelRowMapper
+        );
+
+    return parcels.stream().findFirst();
 }
 }

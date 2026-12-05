@@ -1,7 +1,11 @@
 package com.Parceltrakcing.Parcel_Service.service.impl;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.Parceltrakcing.Parcel_Service.constant.Constant;
+import com.Parceltrakcing.Parcel_Service.constant.ErrorCodeEnum;
+import com.Parceltrakcing.Parcel_Service.exception.ParcelServiceException;
 import com.Parceltrakcing.Parcel_Service.pojo.Parcel;
 import com.Parceltrakcing.Parcel_Service.pojo.ParcelRequest;
 import com.Parceltrakcing.Parcel_Service.pojo.ParcelResponse;
@@ -34,13 +38,17 @@ public class ParcelServiceImpl implements ParcelService {
             parcel.setPickupAddress(request.getPickupAddress());
             parcel.setDeliveryAddress(request.getDeliveryAddress());
 
-            parcel.setStatus("BOOKED");
+            parcel.setStatus(Constant.PARCEL_STATUS_BOOKED);
 
             int rowsAffected = parcelRepository.saveParcel(parcel);
 
             if (rowsAffected == 0) {
                 log.error("Parcel creation failed");
-                throw new RuntimeException("Unable to create parcel");
+                throw new ParcelServiceException(
+                        ErrorCodeEnum.PARCEL_CREATION_FAILED.getErrorCode(),
+                        ErrorCodeEnum.PARCEL_CREATION_FAILED.getErrorMessage(),
+                        HttpStatus.INTERNAL_SERVER_ERROR
+                );
             }
 
             log.info("Parcel created successfully");
@@ -55,4 +63,35 @@ public class ParcelServiceImpl implements ParcelService {
                     parcel.getStatus()
             );
 }
+
+        @Override
+        public ParcelResponse getParcelById(String parcelId, String senderId) {
+
+        log.info("Fetching parcel details");
+
+        Parcel parcel = parcelRepository.findByParcelId(parcelId)
+                .orElseThrow(() -> new ParcelServiceException(
+                        ErrorCodeEnum.PARCEL_NOT_FOUND.getErrorCode(),
+                        ErrorCodeEnum.PARCEL_NOT_FOUND.getErrorMessage(),
+                        HttpStatus.NOT_FOUND
+                ));
+
+        if (!parcel.getSenderId().equals(senderId)) {
+                throw new ParcelServiceException(
+                        ErrorCodeEnum.PARCEL_NOT_FOUND.getErrorCode(),
+                        ErrorCodeEnum.PARCEL_NOT_FOUND.getErrorMessage(),
+                        HttpStatus.NOT_FOUND
+                );
+        }
+
+        return new ParcelResponse(
+                parcel.getParcelId(),
+                parcel.getSenderId(),
+                parcel.getReceiverName(),
+                parcel.getReceiverPhone(),
+                parcel.getPickupAddress(),
+                parcel.getDeliveryAddress(),
+                parcel.getStatus()
+        );
+        }
 }

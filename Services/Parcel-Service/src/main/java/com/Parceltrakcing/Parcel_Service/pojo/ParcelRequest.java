@@ -1,5 +1,6 @@
 package com.Parceltrakcing.Parcel_Service.pojo;
 
+import com.Parceltrakcing.Parcel_Service.constant.Constant;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -9,19 +10,18 @@ import lombok.Data;
 @Data
 public class ParcelRequest {
 
-    @NotBlank(message = "Receiver name is required")
+    @NotBlank(message = Constant.RECEIVER_NAME_REQUIRED)
     private String receiverName;
 
-    @NotBlank(message = "Receiver phone is required")
-    @Pattern(regexp = "^[6-9][0-9]{9}$",
-             message = "Invalid receiver phone number")
+    @NotBlank(message = Constant.RECEIVER_PHONE_REQUIRED)
+    @Pattern(regexp = Constant.RECEIVER_PHONE_PATTERN, message = Constant.INVALID_RECEIVER_PHONE)
     private String receiverPhone;
 
     @Valid
-    @NotNull(message = "Pickup address is required")
+    @NotNull(message = Constant.PICKUP_ADDRESS_REQUIRED)
     private Address pickupAddress;
 
     @Valid
-    @NotNull(message = "Delivery address is required")
+    @NotNull(message = Constant.DELIVERY_ADDRESS_REQUIRED)
     private Address deliveryAddress;
 }
