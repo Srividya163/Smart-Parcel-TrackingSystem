@@ -9,12 +9,14 @@ import com.Parceltrakcing.User_Service.pojo.LoginRequest;
 import com.Parceltrakcing.User_Service.pojo.RegisterRequest;
 import com.Parceltrakcing.User_Service.pojo.UserRequest;
 import com.Parceltrakcing.User_Service.pojo.UserResponse;
+import com.Parceltrakcing.User_Service.pojo.LoginResponse;
 import com.Parceltrakcing.User_Service.service.interfaces.UserService;
 import com.Parceltrakcing.User_Service.repository.interfaces.UserRepository;
 
 import com.Parceltrakcing.User_Service.constant.ErrorCodeEnum;
 import com.Parceltrakcing.User_Service.exception.UserValidationException;
 import org.springframework.http.HttpStatus;
+import com.Parceltrakcing.User_Service.Util.JwtUtil;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +28,11 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
-
+    private final JwtUtil jwtUtil;
+/*
+* This class implements the UserService interface and 
+* provides the business logic for user-related operations.
+ */
     @Override
     public UserResponse registerUser(RegisterRequest request) {
 
@@ -62,7 +68,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse loginUser(LoginRequest request) {
+    public LoginResponse loginUser(LoginRequest request) {
         log.info("Processing login request");
 
         User user = userRepository.findByEmail(request.getEmail())
@@ -79,8 +85,13 @@ public class UserServiceImpl implements UserService {
                 HttpStatus.UNAUTHORIZED
             );
         }
+        String token = jwtUtil.generateToken(user);
 
-        return toUserResponse(user);
+        return new LoginResponse(
+                toUserResponse(user),
+                token,
+                "Bearer"
+        );
     }
 
     @Override
